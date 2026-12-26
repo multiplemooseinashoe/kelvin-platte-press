@@ -2,17 +2,19 @@
 
 The website for the press: a static site with no build step. Serve the folder as it is, for example with `python3 -m http.server`.
 
-- `index.html` is the home page: the four panoramas, then their prints. `panorama/` has the panoramas you can look around. `front-range.html` and `glasgow.html` say more about those two prints; the Breckenridge and Mount Desert Island prints are described on their panorama pages. `404.html` is shown for a missing page (it expects the site at the root of its domain).
+- `index.html` is the home page: the first print, then one entry for each place, then the story. `prints.html` shows the four whole sheets. `front-range.html`, `glasgow.html`, `breckenridge.html` and `acadia.html` are the print pages, with the same parts in the same order. `panorama/` has the panoramas you can look around. `credits.html` has the data credits. `404.html` is shown for a missing page (it expects the site at the root of its domain).
+- The bar at the top and the footer are repeated in every page, so change them in all of them.
 - `site.css` holds the styles. `site.js` starts the wide drawings at a good spot and lets a mouse drag them.
 - `img/logo.svg`, `img/logo-small.svg` and the favicons are copies from `logo/` in the private `kelvin-platte-prints` repo, with the rose Randy chose on December 24, 2026 (the bud). Copy new files from there and don’t redraw them here.
-- `tools/pictures.py` makes the other pictures from that repo: `python3 tools/pictures.py ../kelvin-platte-prints`. Run it again after a print changes.
+- `tools/pictures.py` makes the other pictures from that repo: `python3 tools/pictures.py ../kelvin-platte-prints`. Run it again after a print changes, or name the pictures to make only those.
 - `img/panorama-*.webp` are the home page's pictures of the panoramas, the same as on randysmithjr.com, where `tools/home/panoramas.js` makes them. `img/panorama-*-social.png` are for shared links.
+- `tools/rivers.py` draws the two maps beside “Two rivers” from OS Open Rivers and the USGS hydrography, and `tools/sections.py` draws the cross-sections on the Glasgow and Mount Desert Island print pages from the panoramas’ data. Both write into the pages, between comments.
 - Fonts are Source Serif 4, as on the prints, and Overpass. Both are open licensed, and the licenses are in `fonts/`. The panorama pages load the same two and Overpass Mono from Google Fonts.
 
 ## Rules
 
 - The prints are for sale. Never commit a clean print file. Every picture of one carries the press's name.
-- Keep the credits in the footers (Ordnance Survey, laser surveys, OpenStreetMap) and the notes on what is exaggerated or left out.
+- Every footer links to `credits.html`. Keep the credits there complete (Ordnance Survey, laser surveys, OpenStreetMap, Copernicus), and keep the Sources, Scale and Omissions rows on the print pages. The panorama pages have their own credits too.
 - Colors: green `#19352C`, ivory `#F4F0E4`, rose `#A65F60`, and rose on green `#C58A88`.
 
 ## The panoramas
@@ -40,5 +42,5 @@ They moved here from randysmithjr.com in December 2026.
 
 ## Before the prints go on sale
 
-- Replace "Not on sale yet" on both print pages with the shop link (a comment above each one shows how), change the line under "The prints" on the home page, and fill in `shop` in each panorama's settings (`make_page.py` and the `page.py` files).
+- Replace "In preparation" on the four print pages with the shop link (a comment above each one shows how), change the line at the top of `prints.html`, and fill in `shop` in each panorama's settings (`make_page.py` and the `page.py` files).
 - Check with the University of Glasgow about using its tower in the logo.

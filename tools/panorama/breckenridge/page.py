@@ -19,7 +19,7 @@ def locator():
 
 
 rows = '\n'.join(f'<li><div class="row"><b>{escape(p["n"])}</b><span>{ten(high(p)):,} ft</span><small>{p["d"] / MI:.1f} miles, {p["b"]:.1f}°</small></div></li>' for p in NAMES)
-x = dict(TAB='The Tenmile Range from Breckenridge', TITLE='The Tenmile Range from Breckenridge', PATH='breckenridge/', MORE='', SITE='../../', HERE='../', VIEW=ID, SOCIAL='panorama-breckenridge-social.png', SOCIALALT='Drawing of the Tenmile Range and its ski runs above Breckenridge, with the peaks labeled',
+x = dict(TAB='The Tenmile Range from Breckenridge', TITLE='The Tenmile Range from Breckenridge', PATH='breckenridge/', SHEET='breckenridge.html', SITE='../../', HERE='../', VIEW=ID, SOCIAL='panorama-breckenridge-social.png', SOCIALALT='Drawing of the Tenmile Range and its ski runs above Breckenridge, with the peaks labeled',
     ABOUT='A labeled winter drawing of the Tenmile Range from Breckenridge, Colorado, with the ski runs, the forest and the town at true scale.', OTHERS='<a href="../museum/">Denver</a><a href="../acadia/">Acadia</a><a href="../glasgow/">Glasgow</a>', INSET=locator(), OPTIONS='', TOWN='', ROWS=rows, PRINTALT='The Tenmile Range print',
     INTRO='<p>From a bend in Boreas Pass Road, you can see the whole Tenmile Range, from Quandary Peak to Peak 1, with the ski runs and the town below.</p><p>Peak 2 is on the map as Tenmile Peak.</p>',
     DISCLOSE='This is a winter drawing. It leaves out lifts, roads, power lines and the trees closest to the road.', RISE='Heights and widths are at the same scale.', PRINTRISE='Everything on the print is at true proportions.', WHICH='Colorado No. 2, first proof.', SUBJECT='Print%3A%20The%20Tenmile%20Range',

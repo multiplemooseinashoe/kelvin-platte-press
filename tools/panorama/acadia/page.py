@@ -50,7 +50,7 @@ def archive():
 
 
 rows = '\n'.join(f'<li><div class="row"><b>{escape(p["n"])}</b><span>{ten(high(p)):,} ft</span><small>{p["d"] / MI:.1f} miles, {deg(p["b"])}</small></div></li>' for p in NAMES)
-x = dict(TAB='Mount Desert Island from the Cranberry Isles', TITLE='Mount Desert Island from the Cranberry Isles', PATH='acadia/', MORE='', SITE='../../', HERE='../', VIEW=ID, SOCIAL='panorama-acadia-social.png', SOCIALALT='Drawing of the mountains of Mount Desert Island across the water, with the summits labeled',
+x = dict(TAB='Mount Desert Island from the Cranberry Isles', TITLE='Mount Desert Island from the Cranberry Isles', PATH='acadia/', SHEET='acadia.html', SITE='../../', HERE='../', VIEW=ID, SOCIAL='panorama-acadia-social.png', SOCIALALT='Drawing of the mountains of Mount Desert Island across the water, with the summits labeled',
     ABOUT='A labeled drawing of the mountains of Acadia National Park from the water off the Cranberry Isles, Maine, from Bernard Mountain to Schoodic Head.', OTHERS='<a href="../museum/">Denver</a><a href="../breckenridge/">Breckenridge</a><a href="../glasgow/">Glasgow</a>', INSET=locator(), TOWN='', ROWS=rows, PRINTALT='The Mount Desert Island print',
     INTRO='<p>From the water north of Little Cranberry Island, the mountains of Acadia rise above a narrow strip of forest and granite. Penobscot hides the taller Sargent Mountain behind it.</p>',
     DISCLOSE='The drawing leaves out boats, buoys, docks and roads. It isn’t for navigation.', RISE='Heights and widths are at the same scale.', PRINTRISE='The land on the print is twice as tall as life. Trees, buildings and the Bunker Ledge monument keep their true proportions.', WHICH='Second proof.', SUBJECT='Print%3A%20Mount%20Desert%20Island',

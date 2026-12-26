@@ -339,6 +339,7 @@ $('q').addEventListener('input',list);$('kind').addEventListener('change',list);
 new ResizeObserver(()=>{if(D&&stage.clientWidth!==S.w){S.w=stage.clientWidth;const o=!$('why').hidden;draw();if(o)why(peak(S.peak))}}).observe(stage);
 
 document.fonts?.addEventListener?.('loadingdone',()=>{if(D)draw()});   // name widths change when the typeface arrives
-const asked=location.search;S=read();keep();document.querySelectorAll('.js').forEach(e=>e.removeAttribute('hidden'));
-show(S.view).then(()=>{const p=peak(S.peak);if(p&&(of(p).k==='hidden'&&!WRAP||S.open))why(p);if(p&&WRAP&&!/[?&]bearing=/.test(asked)){S.bearing=mod(p.b+(narrow()?S.span*.2:0));draw();write();frame()}});
+const asked=location.search,part=location.hash.slice(1);S=read();keep();document.querySelectorAll('.js').forEach(e=>e.removeAttribute('hidden'));
+show(S.view).then(()=>{const p=peak(S.peak);if(p&&(of(p).k==='hidden'&&!WRAP||S.open))why(p);if(p&&WRAP&&!/[?&]bearing=/.test(asked)){S.bearing=mod(p.b+(narrow()?S.span*.2:0));draw();write();frame()}
+  if(part)document.getElementById(part)?.scrollIntoView({behavior:'instant'})});   // the list grew after the browser had jumped to that part of the page
 }
