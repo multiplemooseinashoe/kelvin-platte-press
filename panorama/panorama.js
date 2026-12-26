@@ -1,5 +1,4 @@
-// Draws the labels, compass and cross-sections over the terrain artwork in data/. Everything shown comes from
-// the per-viewpoint files that tools/panorama/ writes. Heights can be stretched, the land more than the city, but angles and visibility never are.
+// Draws the labels, compass and cross-sections over the terrain artwork in data/. Heights can be stretched, the land more than the city, but angles and visibility never are.
 // Each page says what kind of view it is in <script id="scene">: how far round it goes, whether it wraps through north,
 // its units, zoom steps, opening frame and wording. A page can also bring its own sentences in window.WORDS.
 {
