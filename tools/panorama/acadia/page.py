@@ -1,5 +1,5 @@
 """Writes panorama/acadia/index.html and panorama/data/acadia-sources.json. The page is the shared ../page.html with this view's words in place of Denver's.
-The old postcard shows only when viewpoint.json has `archive.shown` true (permission is on file, with the private production records) and `archive.asset` names a picture that exists in panorama/archive/. Otherwise the page links to the record and asks for no picture.
+The old postcard shows only when viewpoint.json has `archive.shown` true (on December 25, 2026 Randy decided to show it with the archive's credit and a link, without a license; set it to false to take the picture down) and `archive.asset` names a picture that exists in panorama/archive/. Otherwise the page links to the record and asks for no picture.
 `archive.match` stays null until the photograph and the model have been compared side by side. With [left, right] bearings there, the page gets the two buttons that open that part of the view and put the whole of it back.
 `archive.horizon` is how far down the postcard its waterline is, as a share of its height. Measure it when the picture arrives, and the two waterlines line up. Show the whole postcard, with its handwriting and edges: never crop, clean or retouch it.
 Usage: python3 page.py     or, to look at the other state without publishing it: python3 page.py --try PICTURE [--match LEFT,RIGHT] [--horizon SHARE] OUT.html"""
@@ -33,7 +33,7 @@ def archive():
     if licensed:
         W, H = Image.open(file).size
         # if the picture doesn't arrive, the page falls back to the link to the record
-        card = (f'<figure class="card"><img src="{src}" width="{W}" height="{H}" loading="lazy" alt="A schooner at the right edge of a rocky cove, with a line of rounded mountains across the water and a handwritten note in the sky." onerror="this.closest(\'.then\').classList.remove(\'pair\');this.parentNode.remove()">'
+        card = (f'<figure class="card"><img src="{src}" width="{W}" height="{H}" loading="lazy" alt="A sepia photograph from a rocky shore, with a spruce on the left, a schooner under sail on the right and rounded mountains across the water. Handwriting in the sky reads: M.D.I. from Islesford, Little Cranberry." onerror="this.closest(\'.then\').classList.remove(\'pair\');this.parentNode.remove()">'
                 '<figcaption class="caption"><span class="credit">Collections of <a href="https://www.jesuplibrary.org/">Jesup Memorial Library</a></span>Mount Desert Island, ca. 1900<br>C. A. Townsend • Postcard • Maine Memory Network #24973 • JML PC 24973</figcaption></figure>')
     style = ''
     if licensed and A['horizon']:          # side by side, the two waterlines sit at one height: how far down each picture's is, in widths
