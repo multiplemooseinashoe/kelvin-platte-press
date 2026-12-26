@@ -34,9 +34,9 @@ const ghosts=()=>{const p=peak(S.peak);return S.ghost??(!!D.note||!!p&&of(p).k==
 function read(){
   const q=new URLSearchParams(location.search),n=(k,lo,hi)=>{const v=q.get(k);return v!==null&&v.trim()!==''&&+v>=lo&&+v<=hi?+v:null};
   const v=VIEWS.includes(q.get('view'))?q.get('view'):start.view,id=q.get('peak');
-  return{view:v,bearing:(b=>b===null||OVER&&into(b)>TO?start.bearing():into(b))(n('bearing',WRAP||OVER?0:180,360)),span:n('span',SCENE.least,WIDE)??start.span(),peak:/^\d{1,9}$/.test(id||'')?+id:SCENE.lines&&/^[a-z0-9-]{1,60}$/.test(id||'')?id:null,open:!!SCENE.lines&&q.get('profile')==='1',tall:SCENE.relief?q.get('scale')!=='true':q.get('scale')==='relief',names:q.get('names')!=='false',ghost:{true:true,false:false}[q.get('hidden')]??null,town:q.get('town')!=='false'};
+  return{view:v,bearing:(b=>b===null||OVER&&into(b)>TO?start.bearing():into(b))(n('bearing',WRAP||OVER?0:180,360)),span:n('span',SCENE.least,WIDE)??start.span(),peak:/^\d{1,9}$/.test(id||'')?+id:SCENE.lines&&/^[a-z0-9-]{1,60}$/.test(id||'')?id:null,open:!!SCENE.lines&&q.get('profile')==='1',tall:SCENE.relief?q.get('scale')!=='true':!SCENE.flat&&q.get('scale')==='relief',names:q.get('names')!=='false',ghost:{true:true,false:false}[q.get('hidden')]??null,town:q.get('town')!=='false'};
 }
-let later;function write(){clearTimeout(later);later=setTimeout(()=>{const q=new URLSearchParams({view:S.view,bearing:WRAP||OVER?Math.round(mod(S.bearing)*10)/10%360:Math.round(S.bearing*10)/10,span:Math.round(S.span*10)/10});if(S.peak)q.set('peak',S.peak);if(S.tall!==SCENE.relief)q.set('scale',S.tall?'relief':'true');if(!S.names)q.set('names','false');if(S.ghost!==null)q.set('hidden',S.ghost);if(!S.town)q.set('town','false');if(SCENE.lines&&!$('why').hidden)q.set('profile','1');try{history.replaceState(null,'','?'+q)}catch{}},150)}
+let later;function write(){clearTimeout(later);later=setTimeout(()=>{const asking=new URLSearchParams(location.search).get('compare'),q=new URLSearchParams({view:S.view,bearing:WRAP||OVER?Math.round(mod(S.bearing)*10)/10%360:Math.round(S.bearing*10)/10,span:Math.round(S.span*10)/10});if(S.peak)q.set('peak',S.peak);if(S.tall!==SCENE.relief)q.set('scale',S.tall?'relief':'true');if(!S.names)q.set('names','false');if(S.ghost!==null)q.set('hidden',S.ghost);if(!S.town)q.set('town','false');if(SCENE.lines&&!$('why').hidden)q.set('profile','1');if(SCENE.compare?.includes(asking))q.set('compare',asking);try{history.replaceState(null,'','?'+q)}catch{}},150)}
 
 // ---- the drawing
 // Two vertical scales, as on the prints: V for the land, and U for the city and trees, which would look like needles at the land's scale.
@@ -59,7 +59,7 @@ function labels(){
   let x=picks.map(p=>X(p.b));const home=x.slice();
   for(let n=0;n<300;n++){for(let i=0;i<x.length-1;i++){const d=gap-(x[i+1]-x[i]);if(d>0){x[i]-=d/2;x[i+1]+=d/2}}if(WRAP&&x.length>1){const e=x.length-1,d=gap-(x[0]+360*K-x[e]);if(d>0){x[e]-=d/2;x[0]+=d/2}}x=x.map((v,i)=>v+(home[i]-v)*.02)}
   shown=picks;if(!picks.some(p=>p.id===focusId))focusId=(picks.includes(on)?on:picks[0])?.id;
-  const top=Y(SCENE.names??(D.front?2.7:D.note?2.6:2.3))-(small?18:22);
+  const top=Y(cap??(D.front?2.7:D.note?2.6:2.3))-(small?18:22);
   return TURNS.map(t=>picks.map((p,i)=>{const o=t*360*K,at=x[i]+o,ax=X(p.b)+o,ay=Yp(p),L=i%2?16:small?WRAP?36:56:72,tx=at+L*Math.cos(T),ty=top-L*Math.sin(T),name=p.short||p.n,high=!small&&(!p.y||p.y==='h'),long=(name.length*7.4+(high?52:0)),k=of(p).k;
     return`<g class="name${p.id===S.peak?' on':''}${clear(p)?'':' gone'}" data-l="${Math.min(ax,at).toFixed(1)}" role="button" tabindex="${p.id===focusId&&!t?0:-1}"${t?' aria-hidden="true"':''} data-id="${p.id}"${WRAP?` data-turn="${t}"`:''} aria-pressed="${p.id===S.peak}" aria-label="${esc(p.n)}, ${p.y==='l'?'landmark':p.y==='p'?'district':spoken(height(p))}, ${miles(p.d)} away${clear(p)?'':land(p)?', behind trees or buildings':', hidden'}"><path class="hit" d="M${at.toFixed(1)} ${top}L${(tx+long*Math.cos(T)).toFixed(1)} ${(ty-long*Math.sin(T)).toFixed(1)}"/><path class="lead" d="M${ax.toFixed(1)} ${(ay-2).toFixed(1)}L${at.toFixed(1)} ${top.toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}"/>${k!=='skyline'||p.id===S.peak?`<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${p.id===S.peak?5:2.6}"/>`:''}<text transform="translate(${(tx+3).toFixed(1)} ${(ty-3).toFixed(1)}) rotate(-52)" y="4"><tspan class="n">${esc(name)}</tspan>${!high?'':`<tspan class="e" dx="7">${feet(height(p))}</tspan>`}</text></g>`}).join('')).join('');
 }
@@ -74,9 +74,12 @@ function ruler(H){
 // How far below level the drawing goes. From a tower that's a long way down, so it shows what fits the screen, and more when the chosen place is lower
 const TALLEST=780,need=p=>p&&p.y&&p.y!=='h'&&land(p)?Math.max(LOW,p.a-1.2):HIGH,fits=(p,span)=>!SCENE.tiles||down(need(p),...(S.tall?[LAND,CITY]:[1,1]).map(n=>n*stage.clientWidth/span))<=TALLEST;
 function floor(room){if(!SCENE.tiles)return LOW;const most=Math.max(narrow()?500:600,Math.min(780,innerHeight*.72)),px=most-FOOT-room,far=down(HINGE);return Math.max(LOW,Math.min(px>far?HINGE-(px-far)/U:HIGH-px/V,need(peak(S.peak))))}
+// Zoomed in at true proportions, one high hill would leave a lot of empty sky over the rest of the circle, so the names come down to the skyline in view
+let cap=SCENE.names;
+function crest(){if(!SCENE.flat||S.span>30||!D.layers)return SCENE.names;const u=D.layers.s.up,m=S.span/2+3;let h=0;for(let b=S.bearing-m;b<=S.bearing+m;b+=.1)h=Math.max(h,u[Math.round(round(b)*10)%3600]);return Math.min(SCENE.names,Math.ceil(h*2)/2+.3)}
 function draw(){
   const w=stage.clientWidth;if(!w||!D)return;
-  K=w/S.span;V=K*(S.tall?EVEN()?3:LAND:1);U=S.tall&&!EVEN()?K*CITY:V;const W=(TO-FROM)*K,room=D.front?.1*V+(narrow()?220:288):(narrow()?WRAP?188:205:270)-(SCENE.names<HIGH&&!WRAP?Math.min(150,(HIGH-SCENE.names)*V):0);
+  cap=crest();K=w/S.span;V=K*(S.tall?EVEN()?3:LAND:1);U=S.tall&&!EVEN()?K*CITY:V;const W=(TO-FROM)*K,room=D.front?.1*V+(narrow()?220:288):(narrow()?WRAP?188:205:270)-(SCENE.names<HIGH&&!WRAP?Math.min(150,(HIGH-SCENE.names)*V):0)-(cap<SCENE.names?(SCENE.names-cap)*V:0);
   if(SCENE.tall_art)swap();
   deep=floor(room);const relief=down(deep),H=Math.round(Math.max(narrow()?300:425,relief+FOOT+room));
   range.style.width=W+'px';range.style.height=H+'px';art.style.aspectRatio='auto';if(WRAP)art.style.top='auto';art.style.height=relief+1+'px';art.style.bottom=FOOT-1+'px';
@@ -159,7 +162,7 @@ function cover(){const m=middle(),l=m-S.span/2-1,r=m+S.span/2+1,on=[...pieces.va
 const stock=new Map(),lay=src=>{const e=new Image();e.src=src;return e.decode().then(()=>{if(![...pieces.values()].some(q=>q.src===src))stock.set(src,e)}).catch(()=>{})};
 const first=(t=S.tall)=>{const n=[];for(let i=Math.floor((S.bearing-S.span/2)/SIZES[0].wide);i*SIZES[0].wide<S.bearing+S.span/2;i++)n.push(lay(pieceName(0,layerNow(S.town?'city':'land',t),i)));return Promise.race([Promise.all([...n,document.fonts?.ready]),new Promise(r=>setTimeout(r,1500))])};
 const ahead=()=>{if(navigator.connection?.saveData)return;for(let i=0;i*SIZES[0].wide<360;i++){const src=pieceName(0,layerNow('city'),i);if(!stock.has(src)&&![...pieces.values()].some(e=>e.src===src))lay(src)}};
-let rest;function settle(){const n=Math.floor(middle()/360);if(n){const by=n*360*K;quiet=performance.now()+60;stage.scrollLeft-=by;if(drag)drag.l-=by;trim()}if(!drag)frame()}
+let rest;function settle(){const n=Math.floor(middle()/360);if(n){const by=n*360*K;quiet=performance.now()+60;stage.scrollLeft-=by;if(drag)drag.l-=by;trim()}if(!drag){if(crest()!==cap)draw();frame()}}
 stage.addEventListener('scroll',()=>{trim();if(performance.now()<quiet)return;const was=S.bearing;S.bearing=WRAP?mod(middle()):Math.min(TO,Math.max(FROM,middle()));if(!panned&&Math.abs(S.bearing-was)>.05){panned=true;$('read').textContent=''}write();if(WRAP){clearTimeout(rest);if(drag)settle();else rest=setTimeout(settle,160)}},{passive:true});
 // The chosen place steers the zoom only while it's on screen
 const held=()=>{const p=peak(S.peak);return p&&Math.abs((p.b-S.bearing+540)%360-180)<=S.span/2?p:null};
@@ -249,7 +252,7 @@ async function why(p){
   const text=WORDS?WORDS.line(p):hid?near?`${BANK.ground} rises about ${Math.round((f[1]-D.ground)/FT)} feet, and that’s enough. ${p.n} is far taller, but it’s ${miles(p.d)} off, so it only reaches ${p.a.toFixed(1)}° above level. The top of ${BANK.top} reaches ${f[2].toFixed(1)}°.`
     :`${p.n} is ${p.z>f[1]?`about ${rnd((p.z-f[1])/FT).toLocaleString('en-US')} feet higher than`:'lower than'} the ridge in front of it${p.z>f[1]?', but it’s farther away':''}. If you look just over ${who}, your line of sight passes about ${rnd(short).toLocaleString('en-US')} feet above ${p.n}.`
     :p.k==='uncertain'?`The line to ${p.n} only just clears, or only just misses, the ground in between.`:`Nothing between you and ${p.n} reaches the line.`;
-  box.innerHTML=`<figure><h3>${hid?`Why you can’t see ${esc(p.n)}`:`The line to ${esc(p.n)}`}</h3><p>${esc(text)}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Side view of the ground between you and ${esc(p.n)}. ${esc(text)}">${g}</svg><figcaption class="caption">${near?`About the first ${Math.round(end/FT/10)*10} feet ${BANK.where}. `:''}Heights are drawn ${times>1?`about ${times} times taller than life`:'at the same scale as distances'}${near?'.':', and distant ground sits lower because the earth curves.'}</figcaption></figure>${SCENE.tiles?closeup(p):''}`;
+  box.innerHTML=`<figure><h3>${hid?`Why you can’t see ${esc(p.n)}`:`The line to ${esc(p.n)}`}</h3><p>${esc(text)}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Side view of the ground between you and ${esc(p.n)}. ${esc(text)}">${g}</svg><figcaption class="caption">${near?`About the first ${Math.round(end/FT/10)*10} feet ${BANK.where}. `:''}Heights are drawn ${times>1?`about ${times} times taller than life`:'at the same scale as distances'}${near?'.':', and distant ground sits lower because the earth curves.'}</figcaption></figure>${SCENE.tiles&&p.a>LOW?closeup(p):''}`;
   box.hidden=false;if(btn){btn.setAttribute('aria-expanded',true);btn.textContent=hid?'Hide the explanation':'Hide the sightline'}
   if(SCENE.lines)write();
 }
@@ -283,7 +286,7 @@ const mark=()=>$('list').querySelectorAll('button').forEach(b=>key(b)===S.peak?b
 // ---- viewpoints
 async function load(v){
   return cache[v]||=(async()=>{const[d,s]=await Promise.all([fetch(`${HERE}data/${v}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}),SCENE.tiles?'':fetch(`${HERE}data/${v}.svg`).then(r=>{if(!r.ok)throw 0;return r.text()})]);
-    const run=s=>{let a=0,h=0;return{up:s.angle.map(q=>(a+=q)/1000),out:s.hm.map(q=>(h+=q)*100)}};if(d.sky.s){d.layers={s:run(d.sky.s),g:run(d.sky.g)};d.hidden={lines:d.hidden,fine:''};d.ground=d.observer.base;d.eye=d.observer.tower}else Object.assign(d,run(d.sky));const c={};d.peaks.forEach(p=>c[p.n]=(c[p.n]||0)+1);d.twins=new Set(Object.keys(c).filter(n=>c[n]>1));d.svg=s;
+    const run=s=>{let a=0,h=0;return{up:s.angle.map(q=>(a+=q)/1000),out:s.hm.map(q=>(h+=q)*100)}};if(d.sky.s){d.layers={s:run(d.sky.s),g:run(d.sky.g)};d.hidden={lines:d.hidden,fine:''};d.ground=d.observer.base;d.eye=d.observer.tower??d.observer.eye-d.observer.base}else Object.assign(d,run(d.sky));const c={};d.peaks.forEach(p=>c[p.n]=(c[p.n]||0)+1);d.twins=new Set(Object.keys(c).filter(n=>c[n]>1));d.svg=s;
     // the highest and lowest dashed line at every tenth of a degree, for placing the bank's name
     d.ridge=[];d.foot=[];if(d.note)for(const line of (d.hidden.lines.join('')+d.hidden.fine).split('M').slice(1)){const n=line.match(/-?\d+/g).map(Number);let x=n[0],y=n[1];for(let i=2;i<n.length;i+=2){const u=x+n[i],v=y+n[i+1];for(let q=Math.floor(x/10);q<=Math.ceil(u/10);q++)d.ridge[q]=Math.max(d.ridge[q]??-9,HIGH-Math.min(y,v)/300),d.foot[q]=Math.min(d.foot[q]??9,HIGH-Math.max(y,v)/300);x=u;y=v}}
     return d})().catch(e=>{delete cache[v];throw e});
