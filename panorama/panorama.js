@@ -2,7 +2,7 @@
 // Each page says what kind of view it is in <script id="scene">: how far round it goes, whether it wraps through north,
 // its units, zoom steps, opening frame and wording. A page can also bring its own sentences in window.WORDS.
 {
-const $=id=>document.getElementById(id),stage=$('stage'),range=$('range'),over=$('over'),art=$('art');
+const $=id=>document.getElementById(id),stage=$('stage'),range=$('range'),over=$('over'),art=$('art'),strip=range.appendChild(document.createElementNS('http://www.w3.org/2000/svg','svg'));strip.id='strip';   // strip: the compass, where the drawing moves up and down behind it
 const HERE=document.body.dataset.here||'',SCENE=JSON.parse($('scene').textContent);
 const FT=.3048,MI=1609.344,R=6371000,C=6/7,{high:HIGH,low:LOW,spans:SPANS,wrap:WRAP}=SCENE,FOOT=46,T=52*Math.PI/180,METRIC=SCENE.units==='metres';
 // A view that goes all the way round is laid out three times, side by side, and moved back to the middle copy whenever scrolling stops
@@ -49,7 +49,7 @@ const middle=()=>FROM+(stage.scrollLeft+stage.clientWidth/2)/K,near=b=>WRAP?b+36
 const apart=(a,b)=>{const d=Math.abs(X(a.b)-X(b.b));return WRAP?Math.min(d,360*K-d):d};
 const tag=id=>over.querySelector(`[data-id="${id}"]:not([aria-hidden])`);
 function labels(){
-  const small=narrow(),gap=small?26:28,on=peak(S.peak),picks=[],g=ghosts(),may=p=>clear(p)&&(!WRAP||p.a>deep+.3)||p===on&&land(p)||g&&of(p).k==='hidden'&&p.a>LOW&&(!WRAP||p===on||p.a>-.35);
+  const small=narrow(),gap=small?26:28,on=peak(S.peak),picks=[],g=ghosts(),may=p=>clear(p)&&(!WRAP||p.a>(ease?deep+(ease.most-lift(p.b))/V:deep)+.3)||p===on&&land(p)||g&&of(p).k==='hidden'&&p.a>LOW&&(!WRAP||p===on||p.a>-.35);
   if(!S.names){shown=[];return''}
   const add=p=>{if(!p||!may(p)||picks.includes(p))return;
     const want=picks.concat(p).sort((a,b)=>a.b-b.b),i=want.indexOf(p),N=want.length,by=n=>WRAP?(n+2*N)%N===i?undefined:want[(n+2*N)%N]:want[n],far=(n,k)=>by(n)?apart(by(n),p)/k:9e9;
@@ -59,8 +59,8 @@ function labels(){
   let x=picks.map(p=>X(p.b));const home=x.slice();
   for(let n=0;n<300;n++){for(let i=0;i<x.length-1;i++){const d=gap-(x[i+1]-x[i]);if(d>0){x[i]-=d/2;x[i+1]+=d/2}}if(WRAP&&x.length>1){const e=x.length-1,d=gap-(x[0]+360*K-x[e]);if(d>0){x[e]-=d/2;x[0]+=d/2}}x=x.map((v,i)=>v+(home[i]-v)*.02)}
   shown=picks;if(!picks.some(p=>p.id===focusId))focusId=(picks.includes(on)?on:picks[0])?.id;
-  const top=Y(cap??(D.front?2.7:D.note?2.6:2.3))-(small?18:22);
-  return TURNS.map(t=>picks.map((p,i)=>{const o=t*360*K,at=x[i]+o,ax=X(p.b)+o,ay=Yp(p),L=i%2?16:small?WRAP?36:56:72,tx=at+L*Math.cos(T),ty=top-L*Math.sin(T),name=p.short||p.n,high=!small&&(!p.y||p.y==='h'),long=(name.length*7.4+(high?52:0)),k=of(p).k;
+  const row=x.map(v=>Y(ease?along(ease.row,FROM+v/K):SCENE.names??(D.front?2.7:D.note?2.6:2.3))-(small?18:22));
+  return TURNS.map(t=>picks.map((p,i)=>{const top=row[i],o=t*360*K,at=x[i]+o,ax=X(p.b)+o,ay=Yp(p),L=i%2?16:small?WRAP?36:56:72,tx=at+L*Math.cos(T),ty=top-L*Math.sin(T),name=p.short||p.n,high=!small&&(!p.y||p.y==='h'),long=(name.length*7.4+(high?52:0)),k=of(p).k;
     return`<g class="name${p.id===S.peak?' on':''}${clear(p)?'':' gone'}" data-l="${Math.min(ax,at).toFixed(1)}" role="button" tabindex="${p.id===focusId&&!t?0:-1}"${t?' aria-hidden="true"':''} data-id="${p.id}"${WRAP?` data-turn="${t}"`:''} aria-pressed="${p.id===S.peak}" aria-label="${esc(p.n)}, ${p.y==='l'?'landmark':p.y==='p'?'district':spoken(height(p))}, ${miles(p.d)} away${clear(p)?'':land(p)?', behind trees or buildings':', hidden'}"><path class="hit" d="M${at.toFixed(1)} ${top}L${(tx+long*Math.cos(T)).toFixed(1)} ${(ty-long*Math.sin(T)).toFixed(1)}"/><path class="lead" d="M${ax.toFixed(1)} ${(ay-2).toFixed(1)}L${at.toFixed(1)} ${top.toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}"/>${k!=='skyline'||p.id===S.peak?`<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${p.id===S.peak?5:2.6}"/>`:''}<text transform="translate(${(tx+3).toFixed(1)} ${(ty-3).toFixed(1)}) rotate(-52)" y="4"><tspan class="n">${esc(name)}</tspan>${!high?'':`<tspan class="e" dx="7">${feet(height(p))}</tspan>`}</text></g>`}).join('')).join('');
 }
 function ruler(H){
@@ -73,16 +73,27 @@ function ruler(H){
 }
 // How far below level the drawing goes. From a tower that's a long way down, so it shows what fits the screen, and more when the chosen place is lower
 const TALLEST=780,need=p=>p&&p.y&&p.y!=='h'&&land(p)?Math.max(LOW,p.a-1.2):HIGH,fits=(p,span)=>!SCENE.tiles||down(need(p),...(S.tall?[LAND,CITY]:[1,1]).map(n=>n*stage.clientWidth/span))<=TALLEST;
-function floor(room){if(!SCENE.tiles)return LOW;const most=Math.max(narrow()?500:600,Math.min(780,innerHeight*.72)),px=most-FOOT-room,far=down(HINGE);return Math.max(LOW,Math.min(px>far?HINGE-(px-far)/U:HIGH-px/V,need(peak(S.peak))))}
-// Zoomed in at true proportions, one high hill would leave a lot of empty sky over the rest of the circle, so the names come down to the skyline in view
-let cap=SCENE.names;
-function crest(){if(!SCENE.flat||S.span>30||!D.layers)return SCENE.names;const u=D.layers.s.up,m=S.span/2+3;let h=0;for(let b=S.bearing-m;b<=S.bearing+m;b+=.1)h=Math.max(h,u[Math.round(round(b)*10)%3600]);return Math.min(SCENE.names,Math.ceil(h*2)/2+.3)}
+function floor(room,p=peak(S.peak)){if(!SCENE.tiles)return LOW;const most=Math.max(narrow()?500:600,Math.min(780,innerHeight*.72)),px=most-FOOT-room,far=down(HINGE);return Math.max(LOW,Math.min(px>far?HINGE-(px-far)/U:HIGH-px/V,need(p)))}
+// Zoomed in at true proportions, one high hill would leave a lot of empty sky over the rest of the circle. So the names follow the skyline, and the drawing
+// rises and sinks smoothly as it turns, to keep both in view. ease.row is how high the names sit over each half degree, and ease.view how high the top of the view is
+let ease=null;
+function easing(){
+  if(!SCENE.flat||S.span>30||!D.layers)return null;
+  const N=720,r=Array.from({length:N},(_,i)=>i),reach=(a,w)=>r.map(i=>{let h=-9;for(let k=-w;k<=w;k++)h=Math.max(h,a[(i+k+N)%N]);return h}),mean=(a,w)=>r.map(i=>{let h=0;for(let k=-w;k<=w;k++)h+=a[(i+k+N)%N];return h/(2*w+1)});
+  const u=D.layers.s.up,high=r.map(i=>Math.max(...[-2,-1,0,1,2].map(k=>u[(i*5+k+3600)%3600]))),s=Math.round(S.span*.45);          // 2s half degrees is how far a rise is spread out
+  const row=mean(reach(high,8),8).map(h=>Math.min(SCENE.names,Math.max(0,h)+.3));return{row,view:mean(mean(reach(row,Math.ceil(S.span)+2*s),s),s)};
+}
+const along=(a,b)=>{const x=round(b)*2,i=Math.floor(x),f=x-i;return a[i%720]*(1-f)+a[(i+1)%720]*f};
+const lift=b=>ease?(SCENE.names-along(ease.view,b))*V:0;          // pixels the drawing is raised by when the view faces b
+function tilt(){const y=ease?`translateY(${(-lift(middle())).toFixed(1)}px)`:'';if(art.style.transform!==y)art.style.transform=over.style.transform=y}
 function draw(){
   const w=stage.clientWidth;if(!w||!D)return;
-  cap=crest();K=w/S.span;V=K*(S.tall?EVEN()?3:LAND:1);U=S.tall&&!EVEN()?K*CITY:V;const W=(TO-FROM)*K,room=D.front?.1*V+(narrow()?220:288):(narrow()?WRAP?188:205:270)-(SCENE.names<HIGH&&!WRAP?Math.min(150,(HIGH-SCENE.names)*V):0)-(cap<SCENE.names?(SCENE.names-cap)*V:0);
+  K=w/S.span;V=K*(S.tall?EVEN()?3:LAND:1);U=S.tall&&!EVEN()?K*CITY:V;const W=(TO-FROM)*K,room=D.front?.1*V+(narrow()?220:288):(narrow()?WRAP?188:205:270)-(SCENE.names<HIGH&&!WRAP?Math.min(150,(HIGH-SCENE.names)*V):0);ease=easing();const most=ease?(SCENE.names-Math.min(...ease.view))*V:0;
   if(SCENE.tall_art)swap();
-  deep=floor(room);const relief=down(deep),H=Math.round(Math.max(narrow()?300:425,relief+FOOT+room));
-  range.style.width=W+'px';range.style.height=H+'px';art.style.aspectRatio='auto';if(WRAP)art.style.top='auto';art.style.height=relief+1+'px';art.style.bottom=FOOT-1+'px';
+  deep=floor(room);let relief=down(deep);
+  if(ease){const p=peak(S.peak);relief=Math.min(Math.max(down(floor(room,null)),p?down(need(p))-lift(p.b):0),down(LOW)-most);deep=HIGH-(relief+most)/V;ease.most=most}          // the foot of the drawing when it is raised the most
+  const H=Math.round(Math.max(narrow()?300:425,relief+FOOT+room));
+  range.style.width=W+'px';range.style.height=H+'px';art.style.aspectRatio='auto';if(WRAP)art.style.top='auto';art.style.height=relief+most+1+'px';art.style.bottom=FOOT-1-most+'px';range.style.overflow=ease?'hidden':'';
   base=H-FOOT-relief+HIGH*V;over.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const had=document.activeElement?.closest?.('.name');
   const g=ghosts(),[ux,uy]=SCENE.unit,hid=g?TURNS.map(t=>`<g class="ghost" transform="${WRAP?`translate(${X(360*t)} 0) `:''}scale(${K/ux} ${V/uy}) translate(0 ${(base-HIGH*V)/V*uy})">${D.hidden.lines.map(d=>`<path d="${d}"/>`).join('')}<path class="fine" d="${D.hidden.fine}"/></g>`).join(''):'';
@@ -90,7 +101,7 @@ function draw(){
   // From the ground the closest trees stand far taller than the drawing, so they're one see-through shape that thins out toward the top
   const veil=D.see,tops=veil?[-600,260]:[-90,60];
   const front=D.front&&S.town?`<defs><linearGradient id="rise" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${tops[0]}" y2="${tops[1]}"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="fade" maskUnits="userSpaceOnUse" x="0" y="-1100" width="18000" height="2100"><rect y="-1100" width="18000" height="2100" fill="url(#rise)"/></mask></defs><g class="front" transform="scale(${K/100} ${U/300}) translate(0 ${Yc(HIGH)/U*300})">${veil?D.front.replace(/<path class="tr"[^>]*>/g,'')+`<path mask="url(#fade)" class="veil" d="${D.trees}"/>`:D.front.replaceAll('class="tr','mask="url(#fade)" class="tr')}</g>`:'';
-  over.innerHTML=front+hid+(D.note?`<text class="note" id="bank" visibility="hidden">${esc(D.note.text)}</text>`:'')+ruler(H)+landmark()+labels();
+  over.innerHTML=front+hid+(D.note?`<text class="note" id="bank" visibility="hidden">${esc(D.note.text)}</text>`:'')+(ease?'':ruler(H))+landmark()+labels();strip.innerHTML=ease?ruler(H):'';strip.setAttribute('viewBox',`0 0 ${W} ${H}`);
   over.querySelectorAll('.name').forEach(e=>{const t=e.querySelector('text').getBBox().width,m=e.querySelector('text').transform.baseVal.consolidate().matrix;e.dataset.r=(m.e+t*Math.cos(T)+9).toFixed(1)});
   if(!panned)$('read').textContent=hint();
   spots();quiet=performance.now()+120;stage.scrollLeft=X(S.bearing)-w/2;trim();if(had)tag(focusId)?.focus({preventScroll:true});
@@ -121,7 +132,7 @@ function spots(){
 }
 function place(){const t=$('bank');if(!t)return;const l=stage.scrollLeft,w=stage.clientWidth,s=bank.find(s=>s.x>l+10&&s.x+s.w<l+w-10);t.setAttribute('visibility',s?'visible':'hidden');if(s){t.setAttribute('x',s.x);t.setAttribute('y',s.y)}}
 // Names that would be cut off at the edge fade out until there is room for them
-function trim(){place();tiles();alive();const l=stage.scrollLeft,w=stage.clientWidth;over.querySelectorAll('.name,.mark').forEach(e=>e.classList.toggle('cut',+e.dataset.l<l+2||+e.dataset.r>l+w-2))}
+function trim(){tilt();place();tiles();alive();const l=stage.scrollLeft,w=stage.clientWidth;over.querySelectorAll('.name,.mark').forEach(e=>e.classList.toggle('cut',+e.dataset.l<l+2||+e.dataset.r>l+w-2))}
 // Of the three copies of each name, only the one nearest the middle can be reached with the keyboard or a screen reader
 function alive(){
   if(!WRAP)return;const m=X(middle()),half=180*K,on=document.activeElement?.closest?.('.name');
@@ -162,7 +173,7 @@ function cover(){const m=middle(),l=m-S.span/2-1,r=m+S.span/2+1,on=[...pieces.va
 const stock=new Map(),lay=src=>{const e=new Image();e.src=src;return e.decode().then(()=>{if(![...pieces.values()].some(q=>q.src===src))stock.set(src,e)}).catch(()=>{})};
 const first=(t=S.tall)=>{const n=[];for(let i=Math.floor((S.bearing-S.span/2)/SIZES[0].wide);i*SIZES[0].wide<S.bearing+S.span/2;i++)n.push(lay(pieceName(0,layerNow(S.town?'city':'land',t),i)));return Promise.race([Promise.all([...n,document.fonts?.ready]),new Promise(r=>setTimeout(r,1500))])};
 const ahead=()=>{if(navigator.connection?.saveData)return;for(let i=0;i*SIZES[0].wide<360;i++){const src=pieceName(0,layerNow('city'),i);if(!stock.has(src)&&![...pieces.values()].some(e=>e.src===src))lay(src)}};
-let rest;function settle(){const n=Math.floor(middle()/360);if(n){const by=n*360*K;quiet=performance.now()+60;stage.scrollLeft-=by;if(drag)drag.l-=by;trim()}if(!drag){if(crest()!==cap)draw();frame()}}
+let rest;function settle(){const n=Math.floor(middle()/360);if(n){const by=n*360*K;quiet=performance.now()+60;stage.scrollLeft-=by;if(drag)drag.l-=by;trim()}if(!drag)frame()}
 stage.addEventListener('scroll',()=>{trim();if(performance.now()<quiet)return;const was=S.bearing;S.bearing=WRAP?mod(middle()):Math.min(TO,Math.max(FROM,middle()));if(!panned&&Math.abs(S.bearing-was)>.05){panned=true;$('read').textContent=''}write();if(WRAP){clearTimeout(rest);if(drag)settle();else rest=setTimeout(settle,160)}},{passive:true});
 // The chosen place steers the zoom only while it's on screen
 const held=()=>{const p=peak(S.peak);return p&&Math.abs((p.b-S.bearing+540)%360-180)<=S.span/2?p:null};

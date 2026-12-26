@@ -33,7 +33,9 @@ select{appearance:none;padding-right:36px;background:var(--paper) url("data:imag
 .range>.art{bottom:46px;aspect-ratio:18000/960}
 .range>.art svg{width:100%;height:100%;display:block}
 .range>.ground{bottom:0;height:47px;background:#37594d}
-#over{top:0;height:100%;overflow:visible}
+#over,#strip{top:0;height:100%;overflow:visible}
+#strip{pointer-events:none}
+.range:has(>#strip>*)>:is(.ground,#strip){z-index:1}
 #over text{fill:var(--pine)}
 .name{cursor:pointer;outline:none}
 .name path{fill:none;stroke:var(--pine);stroke-width:.8}
@@ -48,8 +50,8 @@ select{appearance:none;padding-right:36px;background:var(--paper) url("data:imag
 #over .name.on text{fill:var(--clay)}
 .name.on circle{fill:var(--clay);stroke:var(--paper);stroke-width:1.5}
 .ruler path{fill:none;stroke:var(--paper);stroke-width:1}
-#over .ruler text{fill:var(--paper);font:400 13px "Overpass Mono",monospace;text-anchor:middle}
-#over .ruler .c{font:600 20px "Source Serif 4",Georgia,serif}
+:is(#over,#strip) .ruler text{fill:var(--paper);font:400 13px "Overpass Mono",monospace;text-anchor:middle}
+:is(#over,#strip) .ruler .c{font:600 20px "Source Serif 4",Georgia,serif}
 .name{transition:opacity .2s}
 .still .name{transition:none}
 .name.cut{opacity:0;pointer-events:none}
@@ -97,7 +99,7 @@ select{appearance:none;padding-right:36px;background:var(--paper) url("data:imag
 .park.museum .land{fill:#37594d;stroke:none}
 .park.museum .you{stroke:var(--paper);stroke-width:.5}
 .behind path{fill:var(--paper)}
-#over .behind text{fill:var(--paper);font:600 15px "Source Serif 4",Georgia,serif}
+:is(#over,#strip) .behind text{fill:var(--paper);font:600 15px "Source Serif 4",Georgia,serif}
 /* Over snow, what is white elsewhere needs to be dark */
 .snow .ghost path{stroke:var(--clay);opacity:1}
 .snow .behind path{fill:var(--pine)}
