@@ -4,10 +4,17 @@
 <meta charset="utf-8">
 <title>Kelvin &amp; Platte Press</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Panoramas of Denver and Glasgow by Randy Smith, drawn from survey data, with the hills and landmarks named.">
+<meta name="description" content="Interactive panoramas of the Front Range, Glasgow, Breckenridge and Mount Desert Island by Randy Smith, drawn from survey data, and the prints made from them.">
 <meta property="og:title" content="Kelvin &amp; Platte Press">
-<meta property="og:description" content="Panoramas of Denver and Glasgow by Randy Smith, drawn from survey data, with the hills and landmarks named.">
+<meta property="og:description" content="Interactive panoramas of the Front Range, Glasgow, Breckenridge and Mount Desert Island by Randy Smith, drawn from survey data, and the prints made from them.">
 <meta property="og:type" content="website">
+<link rel="canonical" href="https://kelvinandplatte.com/">
+<meta property="og:url" content="https://kelvinandplatte.com/">
+<meta property="og:image" content="https://kelvinandplatte.com/img/panorama-museum-social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Drawing of the Front Range behind the downtown Denver skyline, with the peaks labeled">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#19352c">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -18,35 +25,38 @@
 <body class="home">
 <a class="skip" href="#main">Skip to the page</a>
 <header class="green">
-<div class="top"><nav aria-label="Main"><a href="front-range.html">Denver</a><a href="glasgow.html">Glasgow</a><a href="index.html#about">About</a></nav></div>
+<div class="top"><nav aria-label="Main"><a href="index.html#panoramas">Panoramas</a><a href="index.html#prints">Prints</a><a href="index.html#about">About</a></nav></div>
 <div class="mast">
 <img src="img/logo.svg" width="1025" height="936" alt="Kelvin &amp; Platte Press">
 <div>
-<h1>Panoramas of Denver and Glasgow</h1>
-<p>Each one shows what you can see from a single spot. The hills are drawn from survey data, and their names are written above them.</p>
+<h1>Panoramas you can look around</h1>
+<p>Each one shows what you can see from a single spot, drawn from survey data. Pick any summit to see how far away it is, or what’s hiding it.</p>
 </div>
 </div>
 </header>
 <main id="main">
 <div class="walk" data-start="0.47" tabindex="0" role="region" aria-label="The Front Range from south to north. Scroll sideways to see all of it."><img src="img/front-range-strip.webp" width="4601" height="945" alt="The mountains west of Denver drawn in greens and blues, with downtown in front of them. Slanted names mark 24 peaks, from Pikes Peak in the south to Signal Mountain in the north. A compass scale runs along the bottom." draggable="false"></div>
-<p class="hint">Drag or scroll sideways to follow the mountains from Pikes Peak to Signal Mountain.</p>
+<p class="hint">Drag or scroll sideways to follow the mountains from Pikes Peak to Signal Mountain, or <a href="panorama/museum/">look around the whole view</a>.</p>
 
-<section class="print" aria-labelledby="denver">
-<div class="about-print" style="padding-bottom:clamp(28px,3.5vw,48px);padding-top:clamp(48px,6vw,88px)">
-<div><h2 id="denver">Front Range from City Park</h2><p class="place">Denver, Colorado</p></div>
-<div><p>From the fourth-floor terrace of the museum in City Park, the mountains run the whole width of the sheet, with downtown in front. Twenty-four of them are named. A thin strip underneath shows the same view at its true proportions.</p>
-<a class="go" href="front-range.html">See the Denver print</a></div>
-</div>
-<div class="wall"><a class="sheet" href="front-range.html"><img src="img/front-range-sheet.webp" width="2000" height="667" loading="lazy" alt="The whole Front Range print: a long cream sheet with a double border, the mountains across the middle and a thin true-scale strip below."></a></div>
+<section class="band" id="panoramas" aria-labelledby="panoramas-title">
+<h2 id="panoramas-title">Look around</h2>
+<ul class="views">
+<li><a href="panorama/museum/"><img src="img/panorama-museum.webp" width="1680" height="756" loading="lazy" alt=""><b>Front Range from City Park</b></a><i>Denver, Colorado</i><p>From the fourth-floor terrace of the museum, with downtown in front of the mountains.</p></li>
+<li><a href="panorama/glasgow/"><img src="img/panorama-glasgow.webp" width="1680" height="756" loading="lazy" alt=""><b>Glasgow from Gilmorehill</b></a><i>Glasgow, Scotland</i><p>The full circle from the tip of the university’s spire, out to Ben Lomond.</p></li>
+<li><a href="panorama/breckenridge/"><img src="img/panorama-breckenridge.webp" width="1680" height="756" loading="lazy" alt=""><b>The Tenmile Range</b></a><i>Breckenridge, Colorado</i><p>Quandary Peak to Peak 1 in winter, with the ski runs and the town below.</p></li>
+<li><a href="panorama/acadia/"><img src="img/panorama-acadia.webp" width="1680" height="756" loading="lazy" alt=""><b>Mount Desert Island</b></a><i>Acadia National Park, Maine</i><p>The mountains of Acadia from the water off the Cranberry Isles.</p></li>
+</ul>
 </section>
 
-<section class="print" aria-labelledby="glasgow">
-<div class="about-print" style="padding-bottom:clamp(28px,3.5vw,48px);padding-top:clamp(56px,7vw,104px)">
-<div><h2 id="glasgow">Glasgow from Gilmorehill</h2><p class="place">Glasgow, Scotland</p></div>
-<div><p>This is the full circle from the tip of the university’s spire. The top band looks north over the West End to Ben Lomond. The bottom band looks south over Kelvingrove and the Clyde.</p>
-<a class="go" href="glasgow.html">See the Glasgow print</a></div>
-</div>
-<div class="wall"><a class="sheet" href="glasgow.html"><img src="img/glasgow-sheet.webp" width="2000" height="667" loading="lazy" alt="The whole Glasgow print: two long bands of city, trees and hills, one above the other, with the university tower in the upper right corner."></a></div>
+<section class="wall band" id="prints" aria-labelledby="prints-title">
+<h2 id="prints-title">The prints</h2>
+<p>Each view is also drawn as a 36 × 12 inch print. They aren’t on sale yet.</p>
+<ul class="views">
+<li><a class="sheet" href="front-range.html"><img src="img/front-range-sheet.webp" width="2000" height="667" loading="lazy" alt="The Front Range print: a long cream sheet with a double border, the mountains across the middle and a thin true-scale strip below."></a><a href="front-range.html"><b>Front Range from City Park</b></a><i>Denver, Colorado</i></li>
+<li><a class="sheet" href="glasgow.html"><img src="img/glasgow-sheet.webp" width="2000" height="667" loading="lazy" alt="The Glasgow print: two long bands of city, trees and hills, one above the other, with the university tower in the upper right corner."></a><a href="glasgow.html"><b>Glasgow from Gilmorehill</b></a><i>Glasgow, Scotland</i></li>
+<li><a class="sheet" href="panorama/breckenridge/#print"><img src="img/breckenridge-sheet.webp" width="2000" height="667" loading="lazy" alt="The Breckenridge print: a snowy range with ski runs across a long cream sheet, with forest and town below."></a><a href="panorama/breckenridge/#print"><b>The Tenmile Range</b></a><i>Breckenridge, Colorado</i></li>
+<li><a class="sheet" href="panorama/acadia/#print"><img src="img/acadia-sheet.webp" width="2000" height="667" loading="lazy" alt="The Mount Desert Island print: rounded mountains across a wide band of pale water."></a><a href="panorama/acadia/#print"><b>Mount Desert Island</b></a><i>Acadia National Park, Maine</i></li>
+</ul>
 </section>
 
 <section class="green band" id="about" aria-labelledby="about-title">
@@ -55,15 +65,15 @@
 <div>
 <p>The Kelvin runs through the West End of Glasgow. The South Platte runs through Denver. I studied cartography near one and live near the other.</p>
 <p>I’m Randy Smith, and I draw these. They started because I wanted to know which mountains I could see from City Park, and whether you could see Ben Lomond from the top of the university tower. You can.</p>
-<p>You can also look around both views on my own website, where you can pick any summit and find out what’s hiding it: <a href="https://randysmithjr.com/panorama/museum/">Denver</a> and <a href="https://randysmithjr.com/panorama/glasgow/">Glasgow</a>. My contact details are <a href="https://randysmithjr.com/#about">there too</a>.</p>
+<p>My other maps and my contact details are on <a href="https://randysmithjr.com/#about">my own website</a>.</p>
 </div>
 </div>
 </section>
 </main>
 <footer class="green foot">
 <a href="index.html"><img src="img/logo.svg" width="1025" height="936" alt="Kelvin &amp; Platte Press, home"></a>
-<nav aria-label="Footer"><a href="front-range.html">Denver</a><a href="glasgow.html">Glasgow</a><a href="https://randysmithjr.com/">Randy Smith’s website</a></nav>
-<p class="small">Denver terrain, names and trees: U.S. Geological Survey. Glasgow: contains OS data © Crown copyright and database right 2026. Laser surveys © Crown copyright Scottish Government, SEPA, Fugro and Scottish Water, 2011 to 2024. OS data and laser surveys are used under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Buildings © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Elevations and sightlines are approximate. The pictures here are drawings, not photographs of the prints, and the name across them isn’t on the finished sheets.</p>
+<nav aria-label="Footer"><a href="panorama/museum/">Front Range</a><a href="panorama/glasgow/">Glasgow</a><a href="panorama/breckenridge/">Breckenridge</a><a href="panorama/acadia/">Mount Desert Island</a><a href="https://randysmithjr.com/">Randy Smith’s website</a></nav>
+<p class="small">Front Range, Breckenridge and Mount Desert Island terrain, names and trees: U.S. Geological Survey. Maine coast: NOAA. Glasgow: contains OS data © Crown copyright and database right 2026. Laser surveys © Crown copyright Scottish Government, SEPA, Fugro and Scottish Water, 2011 to 2024. OS data and laser surveys are used under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Buildings © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Elevations and sightlines are approximate. The pictures here are drawings, not photographs of the prints, and the name across them isn’t on the finished sheets.</p>
 </footer>
 </body>
 </html>

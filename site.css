@@ -44,7 +44,16 @@ a:hover{color:var(--rose)}
 .walk:focus-visible{outline-offset:-3px}
 .hint{padding:14px var(--gutter) 0;font:400 16px/1.5 var(--sans);max-width:none}
 
-.print{padding-bottom:0}
+/* the home page's two sets of four */
+.views{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,4vw,64px) clamp(24px,3vw,48px)}
+.views a{display:block;text-decoration:none}
+.views a:hover b{text-decoration:underline;text-decoration-color:var(--rose);text-decoration-thickness:2px}
+.views b{display:block;padding-top:16px;font-size:23px;line-height:1.25}
+.views i{display:block;font-size:18px}
+.views p{margin-top:6px}
+.views img{width:100%}
+#panoramas .views img{aspect-ratio:2.45;object-fit:cover;object-position:bottom} /* less empty sky over the low ranges */
+#prints h2+p{margin-top:14px}
 .sheet{display:block;box-shadow:0 1px 2px #19352c40,0 14px 34px -10px #19352c66}
 .sheet img{width:100%}
 .wall{background:var(--wall);padding:clamp(24px,5vw,72px) var(--gutter)}
@@ -85,6 +94,7 @@ a.buy:hover{background:var(--green);color:var(--ivory)}
   .close{flex-direction:column;gap:32px}
   .close figure{flex:none}
   .walk img{height:350px}
-  .wall{padding-inline:12px}
+  .wall:not(.band){padding-inline:12px}
+  .views{grid-template-columns:minmax(0,1fr);gap:32px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

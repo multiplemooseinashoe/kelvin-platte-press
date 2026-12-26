@@ -1,4 +1,4 @@
-"""Makes the pictures in img/ from the private prints repo: python3 tools/pictures.py ../randysmithjr-prints
+"""Makes the pictures in img/ from the private prints repo: python3 tools/pictures.py ../kelvin-platte-prints
 Needs pymupdf and pillow. Every picture carries the press's name, because the prints are for sale and this site is public.
 Nothing from prints/print-ready/ may be copied here without that mark."""
 import os, sys
@@ -9,6 +9,8 @@ KIT = sys.argv[1]
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'img')
 FACE = f'{KIT}/kit/fonts/SourceSerif4-Regular.ttf'
 UNIT = 36 / 2000  # crops are measured on a sheet drawn 2000 wide and 667 tall
+
+PLACE = {'museum-terrace': 'denver', 'glasgow-tower': 'glasgow', 'breckenridge-boreas-road': 'breckenridge', 'acadia-cranberry': 'acadia'}  # the folder each sheet is in
 
 # name: (sheet, left, top, right, bottom, pixels wide, where the marks go as shares of the picture, mark height in pixels)
 PICTURES = {
@@ -22,13 +24,15 @@ PICTURES = {
     'glasgow-clyde': ('glasgow-tower', 864, 299, 1309, 592, 1500, [(.5, .7)], 52),
     'glasgow-highlands': ('glasgow-tower', 652, 40, 984, 295, 1300, [(.5, .87)], 52),
     'glasgow-west-end': ('glasgow-tower', 1572, 36, 1958, 295, 1400, [(.42, .86)], 52),
+    'breckenridge-sheet': ('breckenridge-boreas-road', 0, 0, 2000, 666.6, 2000, [(.31, .786)], 60),
+    'acadia-sheet': ('acadia-cranberry', 0, 0, 2000, 666.6, 2000, [(.5, .74)], 60),
 }
 # the Etsy listing's close-ups, already marked
 CLOSE = {'front-range-downtown': '2-downtown-and-mount-blue-sky', 'front-range-longs-peak': '3-longs-peak-and-the-flatirons', 'front-range-windows': '4-downtown-windows'}
 
 pages = {}
 for name, (sheet, left, top, right, bottom, width, marks, size) in PICTURES.items():
-    page = pages.setdefault(sheet, pymupdf.open(f'{KIT}/prints/print-ready/{sheet}.pdf'))[0]
+    page = pages.setdefault(sheet, pymupdf.open(f'{KIT}/{PLACE[sheet]}/prints/print-ready/{sheet}.pdf'))[0]
     box = pymupdf.Rect(*(v * UNIT * 72 for v in (left, top, right, bottom)))
     zoom = width / box.width
     p = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=box)
@@ -38,9 +42,9 @@ for name, (sheet, left, top, right, bottom, width, marks, size) in PICTURES.item
     mask = Image.new('L', im.size, 0)
     for x, y in marks:
         ImageDraw.Draw(mask).text((im.width * x, im.height * y), 'Kelvin & Platte Press', fill=115, font=ImageFont.truetype(FACE, size), anchor='mm')
-    im.paste((245, 242, 232), (0, 0), mask)
+    im.paste((44, 63, 80) if name == 'acadia-sheet' else (245, 242, 232), (0, 0), mask)  # the sea is pale, so its mark is dark
     im.save(f'{OUT}/{name}.webp', quality=80, method=5)
     print(name, im.size)
 for name, source in CLOSE.items():
-    im = Image.open(f'{KIT}/prints/etsy/{source}.jpg')
+    im = Image.open(f'{KIT}/denver/prints/etsy/{source}.jpg')
     im.resize((1400, 1050), Image.LANCZOS).save(f'{OUT}/{name}.webp', quality=80, method=5)

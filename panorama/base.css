@@ -1,0 +1,48 @@
+/* The ground the panorama pages stand on: type, colors, sections and the bar with the press's name. panorama.css has the drawing and its controls. */
+:root{--pine:#16301f;--forest:#19352c;--clay:#9a5455;--paper:#f5f2e8;--sage:#dce5d3;--graphite:#323832;--line:#b9b8a4} /* clay is the press rose, a little darker so that small names stay readable */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--pine);font:400 18px/1.55 Overpass,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:800;line-height:1.1;text-wrap:balance}
+h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.01em}
+h2{font-size:42px}
+h3{font-size:29px;margin-bottom:12px}
+p{margin:0 0 16px;max-width:36em}
+a{color:inherit;text-decoration-color:var(--clay);text-decoration-thickness:2px;text-underline-offset:4px}
+a:hover{text-decoration-thickness:3px}
+:focus-visible{outline:3px solid var(--clay);outline-offset:3px}
+img{display:block;width:100%;height:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+.caption{font:italic 400 16px/1.45 "Source Serif 4",Georgia,serif;color:var(--graphite)}
+.press{display:flex;justify-content:space-between;align-items:center;gap:0 32px;padding:6px 3vw;background:var(--forest);color:#f4f0e4}
+.press a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.press a:hover{text-decoration:underline;text-decoration-color:#c58a88;text-decoration-thickness:2px}
+.press :focus-visible{outline-color:#c58a88}
+.press>a{gap:10px;font:600 21px/1.1 "Source Serif 4",Georgia,serif;white-space:nowrap}
+.press img{width:36px;height:36px}
+.press nav{display:flex;gap:0 28px;font-size:16px}
+main{max-width:1240px;margin:auto;padding:0 5vw}
+section{padding:72px 0 0}
+section>h2{margin-bottom:32px}
+.split{display:grid;grid-template-columns:3fr 8fr;gap:0 40px;margin-top:72px;padding-top:40px;border-top:1px solid var(--pine)}
+.split p{max-width:38em}
+footer{max-width:1240px;margin:72px auto 0;padding:0 5vw 48px;font-size:14px;line-height:1.5;color:#5c6158}
+footer p{max-width:62em;margin-bottom:8px}
+footer a{text-decoration-thickness:1px}
+.stage.held{cursor:grabbing}
+.stage:focus-visible{outline-offset:-3px}
+.stage img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;-webkit-user-drag:none}
+@media(max-width:700px){
+h2{font-size:36px}
+h3{font-size:27px}
+section{padding-top:52px}
+.split{grid-template-columns:minmax(0,1fr);row-gap:20px;margin-top:52px;padding-top:32px}
+.split>h2{margin:0}
+.press{padding:2px 5vw;gap:0 12px}
+.press>a{font-size:17px;gap:8px}
+.press img{width:28px;height:28px}
+.press nav{gap:0 14px;font-size:15px}
+.press nav a:last-child{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.press{display:none}}
