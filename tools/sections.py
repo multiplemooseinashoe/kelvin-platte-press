@@ -1,4 +1,4 @@
-"""Draws the ground under two sightlines and puts each drawing on its print's page, between the "section" comments: Ben Lomond in glasgow.html and Sargent Mountain in acadia.html.
+"""Draws the ground under two sightlines and puts each drawing on its print's page, between the "section" comments: Ben Lomond in glasgow.html, Sargent Mountain in acadia.html and Pacific Peak in making.html.
 The ground comes from the panoramas' own data. The bend of the earth and of light is taken off the heights, so the sightline is straight. Usage: python3 tools/sections.py"""
 import json, os, re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); DATA = f'{ROOT}/panorama/data'; BEND = .857 / (2 * 6371000); WIDE = 1200
@@ -18,3 +18,5 @@ G = json.load(open(f'{DATA}/glasgow-tower.json')); b = next(p for p in G['peaks'
 draw('glasgow.html', g, G['observer']['eye'], (b['d'], b['z']), 8, [('Spire', 0, 330, 'start', 0), ('Kilpatrick Hills', 11300, 316, 'middle', 40), ('Ben Lomond', b['d'], b['z'], 'end', 24)], 'A cross-section from the spire to Ben Lomond. The sightline passes just over the Kilpatrick Hills and reaches the summit.')
 A = json.load(open(f'{DATA}/acadia-cranberry.json')); s = next(p for p in A['peaks'] if p['n'] == 'Sargent Mountain'); sea = A['ground']
 draw('acadia.html', [p for p in s['p'] if p[0] < s['d']], sea + A['eye'], (s['d'], s['z']), 3, [('Penobscot', 6900, 349, 'end', 26), ('Sargent', s['d'], s['z'], 'end', 24)], 'A cross-section from the water to Sargent Mountain. The sightline to its summit just touches the side of Penobscot Mountain on the way.')
+B = json.load(open(f'{DATA}/breckenridge-boreas-road.json')); c = next(p for p in B['peaks'] if p['n'] == 'Pacific Peak')
+draw('making.html', [p for p in c['p'] if p[0] < c['d']], B['ground'] + B['eye'], (c['d'], c['z']), 1.5, [('Pacific Peak', c['d'], c['z'], 'end', 24)], 'A cross-section from Boreas Pass Road to Pacific Peak. A nearer ridge rises above the sightline.')

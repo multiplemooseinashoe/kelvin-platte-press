@@ -8,7 +8,8 @@ The website for the press: a static site with no build step. Serve the folder as
 - `img/logo.svg`, `img/logo-small.svg` and the favicons are copies from `logo/` in the private `kelvin-platte-prints` repo, with the rose Randy chose on December 24, 2026 (the bud). Copy new files from there and don’t redraw them here.
 - `tools/pictures.py` makes the other pictures from that repo: `python3 tools/pictures.py ../kelvin-platte-prints`. Run it again after a print changes, or name the pictures to make only those.
 - `img/panorama-*.webp` are the home page's pictures of the panoramas, the same as on randysmithjr.com, where `tools/home/panoramas.js` makes them. `img/panorama-*-social.png` are for shared links.
-- `tools/rivers.py` draws the two maps beside “Two rivers” from OS Open Rivers and the USGS hydrography, and `tools/sections.py` draws the cross-sections on the Glasgow and Mount Desert Island print pages from the panoramas’ data. Both write into the pages, between comments.
+- `making.html` is “How the panoramas are made”, linked from “Two rivers”. Its pictures (`img/making-*.webp`) are real working drawings, marked with the press’s name. Keep it general: no scripts, settings or exact methods.
+- `tools/rivers.py` draws the two maps beside “Two rivers” from OS Open Rivers and the USGS hydrography, and `tools/sections.py` draws the cross-sections on the Glasgow and Mount Desert Island print pages and in `making.html` from the panoramas’ data. Both write into the pages, between comments.
 - Fonts are Source Serif 4, as on the prints, and Overpass. Both are open licensed, and the licenses are in `fonts/`. The panorama pages load the same two and Overpass Mono from Google Fonts.
 
 ## Rules
