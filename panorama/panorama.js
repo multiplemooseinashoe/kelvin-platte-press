@@ -28,7 +28,7 @@ const peak=id=>D.peaks.find(p=>p.id===id),key=e=>SCENE.lines?e.dataset.id:+e.dat
 // p.t: how far away the tree or building in front of it is. A view with its own answers for the ground alone (g) and with the city on it (s) says so in those instead.
 const of=p=>p.g?S.town||p.y==='h'?S.town?p.s:p.g:{k:'off'}:p,land=p=>of(p).k==='skyline'||of(p).k==='visible',clear=p=>land(p)&&!(S.town&&p.t);
 // Hidden ranges show on their own from home plate, and when the chosen peak is hidden, until someone decides otherwise
-const ghosts=()=>{const p=peak(S.peak);return S.ghost??(!!D.note||!!p&&of(p).k==='hidden')};
+const ghosts=()=>{const p=peak(S.peak);return S.ghost??(!SCENE.unmarked&&(!!D.note||!!p&&of(p).k==='hidden'))};
 
 // ---- address
 function read(){
@@ -48,7 +48,7 @@ const X=b=>(b-FROM)*K;let base=0;const Y=a=>base-HIGH*V+down(a),Yc=a=>Y(HINGE)-(
 const middle=()=>FROM+(stage.scrollLeft+stage.clientWidth/2)/K,near=b=>WRAP?b+360*Math.round((middle()-b)/360):b;   // near: the copy of a bearing closest to the middle of the screen
 const apart=(a,b)=>{const d=Math.abs(X(a.b)-X(b.b));return WRAP?Math.min(d,360*K-d):d};
 const tag=id=>over.querySelector(`[data-id="${id}"]:not([aria-hidden])`);
-// SCENE.unmarked: a hidden summit gets no mark on the drawing, only an arrow on the compass
+// SCENE.unmarked: a hidden or uncertain summit gets no mark on the drawing, and choosing one doesn’t turn on the hidden terrain
 function labels(){
   const small=narrow(),gap=small?26:28,on=peak(S.peak),picks=[],g=ghosts()&&!SCENE.unmarked,may=p=>clear(p)&&(!WRAP||p.a>(ease?deep+(ease.most-lift(p.b))/V:deep)+.3)||p===on&&land(p)||g&&of(p).k==='hidden'&&p.a>LOW&&(!WRAP||p===on||p.a>-.35);
   if(!S.names){shown=[];return''}
@@ -69,7 +69,7 @@ function ruler(H){
   for(let b=FROM;b<=TO;b+=K<3?10:5){s+=`M${X(b).toFixed(1)} ${y}v${b%45?b%10?5:8:11}`;if(b%45&&b%major===0&&(major<20||b%45>12&&b%45<33))t+=`<text x="${X(b).toFixed(1)}" y="${y+25}">${OVER?String(mod(b)).padStart(3,'0'):mod(b)}°</text>`}
   for(let b=Math.ceil(FROM/45)*45;b<=TO;b+=45){const n=compass(mod(b));t+=`<text class="c" x="${(b===FROM?X(b)+12:b===TO?X(b)-12:X(b)).toFixed(1)}" y="${y+30}">${n}</text>`}
   let h='';const p=peak(S.peak);
-  if(p&&!land(p)&&!(S.names&&!SCENE.unmarked&&ghosts()&&of(p).k==='hidden'&&p.a>LOW)&&of(p).k!=='off')TURNS.forEach(t=>{const x=X(p.b+360*t),w=p.n.length*8+70,r=!WRAP&&x+w>X(TO);h+=`<g class="behind"><path d="M${x-6} ${y-19}h12l-6 10z"/><text x="${r?x-12:x+12}" y="${y-9}" text-anchor="${r?'end':'start'}">${esc(p.n)}, ${of(p).k==='hidden'?'hidden':'uncertain'}</text></g>`});
+  if(p&&!SCENE.unmarked&&!land(p)&&!(S.names&&ghosts()&&of(p).k==='hidden'&&p.a>LOW)&&of(p).k!=='off')TURNS.forEach(t=>{const x=X(p.b+360*t),w=p.n.length*8+70,r=!WRAP&&x+w>X(TO);h+=`<g class="behind"><path d="M${x-6} ${y-19}h12l-6 10z"/><text x="${r?x-12:x+12}" y="${y-9}" text-anchor="${r?'end':'start'}">${esc(p.n)}, ${of(p).k==='hidden'?'hidden':'uncertain'}</text></g>`});
   return`<g class="ruler" aria-hidden="true"><path d="M0 ${y}H${X(TO)}"/><path d="${s}"/>${t}</g>${h}`;
 }
 // How far below level the drawing goes. From a tower that's a long way down, so it shows what fits the screen, and more when the chosen place is lower
@@ -180,7 +180,7 @@ stage.addEventListener('scroll',()=>{trim();if(performance.now()<quiet)return;co
 const held=()=>{const p=peak(S.peak);return p&&Math.abs((p.b-S.bearing+540)%360-180)<=S.span/2?p:null};
 const go=b=>{const w=stage.clientWidth;stage.scrollTo({left:X(near(b))-w/2,behavior:calm.matches?'auto':'smooth'})};
 const inView=p=>{const x=X(near(p.b))-stage.scrollLeft,e=tag(p.id);return x>20&&x<stage.clientWidth-20&&!e?.classList.contains('cut')};
-const hint=()=>panned||S.span===WIDE?'':matchMedia('(pointer:coarse)').matches?'Swipe the drawing to look around.':'Drag the drawing to look around.';
+const hint=()=>panned||SCENE.hinted||S.span===WIDE?'':matchMedia('(pointer:coarse)').matches?'Swipe the drawing to look around.':'Drag the drawing to look around.';
 
 // ---- what the pointer is over
 function readout(b){const at=b;b=mod(b);const{up,out}=D.layers?D.layers[S.town?'s':'g']:D,i=WRAP?Math.round(b*10)%3600:Math.round((at-FROM)/.02);if(i<0||i>=up.length)return;$('read').textContent=`${deg(b)}° ${compass(b)}. The skyline is ${up[i].toFixed(2)}° ${up[i]<0?'below':'above'} level, ${miles(out[i])} away.`.replace('-','')}
@@ -238,6 +238,7 @@ function pick(id,o={}){
 function step(d){const L=D.peaks.filter(clear).filter(p=>NAMES.includes(p.id)||SCENE.more?.names.includes(p.id)||p.id===S.peak).sort((a,b)=>a.b-b.b),me=peak(S.peak);let i=L.findIndex(p=>p.id===S.peak);if(i<0)i=d>0?L.findIndex(p=>p.b>me.b)-1:L.findIndex(p=>p.b>me.b);const n=L[(i+d+L.length)%L.length];pick(n.id);$('peak').querySelector(`[data-step="${d}"]`)?.focus({preventScroll:true})}
 
 // ---- cross-section. The ground is lowered with distance (curve of the earth, less refraction), so the sightline is straight.
+const far=(a,b)=>Math.min(a,b)>16000&&Math.abs(a-b)>3200?`${Math.round(a/MI)} miles`:miles(a);   // whole miles where that is enough to tell the two apart
 async function why(p){
   if(!p||p.y==='p'||of(p).k==='off'||of(p).k==='unknown')return;
   if(SCENE.lines&&!p.lines){try{const q=await fetch(`${HERE}data/${S.view}/lines/${p.id}.json`);if(!q.ok)throw 0;p.lines=await q.json()}catch{$('live').textContent='That sightline didn’t load. Try again.';return}if(S.peak!==p.id)return}
@@ -261,7 +262,7 @@ async function why(p){
   g+=ticks.map(v=>`<path d="M${x(v*unit)} ${H-m.b}v6" stroke="#16301F"/><text class="m" x="${x(v*unit)}" y="${H-m.b+22}" text-anchor="middle">${v}${v===ticks[0]?near?' ft':walk?' m':' mi':''}</text>`).join('')+`<path d="M0 ${H-m.b}H${W}" stroke="#16301F"/>`;
   const times=Math.round(((H-m.t-m.b)/(hi-lo+pad))/((W-m.l-m.r)/end)),short=hid?(Math.tan(f[2]*Math.PI/180)-Math.tan(p.a*Math.PI/180))*p.d/FT:0,rnd=v=>v>200?Math.round(v/50)*50:Math.round(v/10)*10;
   const who=near?'this bank':f?.[3]?`${f[3]}’s ridge`:'this ridge';
-  const text=WORDS?WORDS.line(p):hid?near?`${BANK.ground} rises about ${Math.round((f[1]-D.ground)/FT)} feet, and that’s enough. ${p.n} is far taller, but it’s ${miles(p.d)} off, so it only reaches ${p.a.toFixed(1)}° above level. The top of ${BANK.top} reaches ${f[2].toFixed(1)}°.`
+  const text=WORDS?WORDS.line(p):hid?SCENE.from_here?`${p.n} is ${far(p.d,f[0])} from ${SCENE.from_here}. ${f[3]?`The ridge at ${f[3]}, ${far(f[0],p.d)} away,`:`A ridge ${far(f[0],p.d)} away`} blocks the view. The dotted line shows where the line of sight continues behind the ridge.`:near?`${BANK.ground} rises about ${Math.round((f[1]-D.ground)/FT)} feet, and that’s enough. ${p.n} is far taller, but it’s ${miles(p.d)} off, so it only reaches ${p.a.toFixed(1)}° above level. The top of ${BANK.top} reaches ${f[2].toFixed(1)}°.`
     :`${p.n} is ${p.z>f[1]?`about ${rnd((p.z-f[1])/FT).toLocaleString('en-US')} feet higher than`:'lower than'} the ridge in front of it${p.z>f[1]?', but it’s farther away':''}. If you look just over ${who}, your line of sight passes about ${rnd(short).toLocaleString('en-US')} feet above ${p.n}.`
     :p.k==='uncertain'?`The line to ${p.n} only just clears, or only just misses, the ground in between.`:`Nothing between you and ${p.n} reaches the line.`;
   box.innerHTML=`<figure><h3>${hid?`Why you can’t see ${esc(p.n)}`:`The line to ${esc(p.n)}`}</h3><p>${esc(text)}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Side view of the ground between you and ${esc(p.n)}. ${esc(text)}">${g}</svg><figcaption class="caption">${near?`About the first ${Math.round(end/FT/10)*10} feet ${BANK.where}. `:''}Heights are drawn ${times>1?`about ${times} times taller than life`:'at the same scale as distances'}${near?'.':', and distant ground sits lower because the earth curves.'}</figcaption></figure>${SCENE.tiles&&p.a>LOW?closeup(p):''}`;
@@ -288,7 +289,7 @@ function list(){
   let L=D.peaks.filter(p=>(k==='all'||(k==='frame'?framed(p):(clear(p)&&!walled(p))===(k==='seen')))&&w.every(t=>(plain(p.n)+' '+(also[p.id]||'')+(p.al?' '+plain(p.al+' '+(p.gd||'')):'')).includes(t)));
   const rank=p=>{const i=NAMES.indexOf(p.id);return i<0?1e3:i};L.sort((a,b)=>q?plain(a.n).localeCompare(plain(b.n)):rank(a)-rank(b)||b.z-a.z);
   const n=L.length,cut=all||q?n:Math.min(n,30);
-  $('count').textContent=WORDS?WORDS.count(n,q,k):n?`${n} ${n===1?'summit':'summits'}`:'No match. The list has every summit in view, plus hidden ones that are over 13,000 feet or within 28 miles.';
+  $('count').textContent=WORDS?WORDS.count(n,q,k):n?`${n} ${n===1?'summit':'summits'}`:'No summit matches your search. Try part of the name or change the filter.';
   const w2={walls:'behind the museum’s walls',skyline:'on the skyline',visible:'in view',hidden:'hidden',covered:'behind trees or buildings',off:'trees and buildings are off',uncertain:'uncertain',unknown:'not enough data'};
   $('list').innerHTML=L.slice(0,cut).map(p=>`<li><button type="button" data-id="${p.id}"><b>${esc(p.n)}</b><span>${p.y&&p.y!=='h'?p.y==='l'?'landmark':'district':feet(height(p))+(METRIC?' m':' ft')}</span><small>${miles(p.d)}, ${w2[land(p)&&!clear(p)?'covered':land(p)&&walled(p)?'walls':of(p).k]}${p.c&&D.twins.has(p.n)?`, ${esc(p.c)} County`:''}</small></button></li>`).join('');
   $('more').hidden=cut>=n;$('more').textContent=`Show all ${n}`;mark();
@@ -331,7 +332,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if('all'in b.dataset){S.span=WIDE;S.bearing=(FROM+TO)/2;keep();draw();write();frame();$('live').textContent='Showing the whole view.'}
   else if(b.dataset.step)step(+b.dataset.step);
   else if(b.id==='ask'){if($('why').hidden)why(peak(S.peak));else{$('why').hidden=true;b.setAttribute('aria-expanded',false);b.textContent=of(peak(S.peak)).k==='hidden'?'Why can’t I see it?':'Show the sightline';write()}}
-  else if(b.closest('#list')){pick(key(b));$('pick').scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'});const r=range.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.top<-r.height/2)stage.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}
+  else if(b.closest('#list')){pick(key(b));if(SCENE.unmarked&&!land(peak(S.peak))){$('pick').scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'});return}          // nothing to see on the drawing, so go to the explanation
+    $('pick').scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'});const r=range.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.top<-r.height/2)stage.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}
   else if(b.dataset.span){const i=SPANS.reduce((m,s,i)=>Math.abs(s-S.span)<Math.abs(SPANS[m]-S.span)?i:m,0);S.span=SPANS[Math.max(0,Math.min(SPANS.length-1,i+(b.dataset.span==='in'?1:-1)))];const p=held();if(facing&&performance.now()<facing.till)S.bearing=facing.to;else if(p&&b.dataset.span==='in')S.bearing=p.b;facing=null;keep();draw();write();frame()}
 });
 const keep=()=>S.bearing=WRAP?mod(S.bearing):Math.max(FROM+S.span/2,Math.min(TO-S.span/2,S.bearing));

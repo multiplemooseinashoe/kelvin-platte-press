@@ -254,3 +254,7 @@ main #peaks.find-here{margin-top:0;padding-top:20px}
 .now img,.then-now img{position:absolute;display:block;max-width:none}
 .compare .steps{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center}
 @media (max-width:799px){.stops{display:block}.stops dd{margin-bottom:12px}}
+/* How to use the drawing, said above it: a finger swipes and a mouse drags */
+.pano-intro .how{font:400 14px/1.5 "Overpass Mono",monospace;margin:0}
+.how .touch{display:none}
+@media(pointer:coarse){.how .touch{display:inline}.how .mouse{display:none}}
