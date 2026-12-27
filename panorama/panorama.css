@@ -1,5 +1,5 @@
 /* The Front Range panorama. Colors, type and base elements come from base.css. */
-.bar{display:grid;grid-template:". acts acts" auto "head park said" auto "pick park said" auto/minmax(0,auto) 190px minmax(0,1fr);gap:4px 48px;align-items:start;padding:12px 3vw 6px}
+.bar{display:grid;grid-template:"acts acts acts" auto "head park said" auto "pick park said" auto/minmax(0,auto) 190px minmax(0,1fr);gap:4px 48px;align-items:start;padding:12px 3vw 6px}
 .bar h1{grid-area:head;padding-bottom:12px;max-width:9.5em}
 .bar .acts{grid-area:acts;margin-left:0;justify-self:end}
 .pano-intro{grid-area:said;align-self:center;max-width:36em}
@@ -161,7 +161,7 @@ main{padding-top:20px}
 [hidden]{display:none!important}
 @media(max-width:1150px){
 .bar{grid-template:"acts acts" auto "head head" auto "said park" auto "pick pick" auto/minmax(0,1fr) 150px;gap:4px 24px}
-.bar .acts{justify-self:start}
+.bar .acts{justify-self:start;gap:0 14px}
 .bar h1{max-width:none}
 .park{width:150px;height:150px}
 .under{grid-template-columns:minmax(0,1fr)}
