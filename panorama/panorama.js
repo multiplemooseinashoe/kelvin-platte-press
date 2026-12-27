@@ -48,8 +48,9 @@ const X=b=>(b-FROM)*K;let base=0;const Y=a=>base-HIGH*V+down(a),Yc=a=>Y(HINGE)-(
 const middle=()=>FROM+(stage.scrollLeft+stage.clientWidth/2)/K,near=b=>WRAP?b+360*Math.round((middle()-b)/360):b;   // near: the copy of a bearing closest to the middle of the screen
 const apart=(a,b)=>{const d=Math.abs(X(a.b)-X(b.b));return WRAP?Math.min(d,360*K-d):d};
 const tag=id=>over.querySelector(`[data-id="${id}"]:not([aria-hidden])`);
+// SCENE.unmarked: a hidden summit gets no mark on the drawing, only an arrow on the compass
 function labels(){
-  const small=narrow(),gap=small?26:28,on=peak(S.peak),picks=[],g=ghosts(),may=p=>clear(p)&&(!WRAP||p.a>(ease?deep+(ease.most-lift(p.b))/V:deep)+.3)||p===on&&land(p)||g&&of(p).k==='hidden'&&p.a>LOW&&(!WRAP||p===on||p.a>-.35);
+  const small=narrow(),gap=small?26:28,on=peak(S.peak),picks=[],g=ghosts()&&!SCENE.unmarked,may=p=>clear(p)&&(!WRAP||p.a>(ease?deep+(ease.most-lift(p.b))/V:deep)+.3)||p===on&&land(p)||g&&of(p).k==='hidden'&&p.a>LOW&&(!WRAP||p===on||p.a>-.35);
   if(!S.names){shown=[];return''}
   const add=p=>{if(!p||!may(p)||picks.includes(p))return;
     const want=picks.concat(p).sort((a,b)=>a.b-b.b),i=want.indexOf(p),N=want.length,by=n=>WRAP?(n+2*N)%N===i?undefined:want[(n+2*N)%N]:want[n],far=(n,k)=>by(n)?apart(by(n),p)/k:9e9;
@@ -68,7 +69,7 @@ function ruler(H){
   for(let b=FROM;b<=TO;b+=K<3?10:5){s+=`M${X(b).toFixed(1)} ${y}v${b%45?b%10?5:8:11}`;if(b%45&&b%major===0&&(major<20||b%45>12&&b%45<33))t+=`<text x="${X(b).toFixed(1)}" y="${y+25}">${OVER?String(mod(b)).padStart(3,'0'):mod(b)}°</text>`}
   for(let b=Math.ceil(FROM/45)*45;b<=TO;b+=45){const n=compass(mod(b));t+=`<text class="c" x="${(b===FROM?X(b)+12:b===TO?X(b)-12:X(b)).toFixed(1)}" y="${y+30}">${n}</text>`}
   let h='';const p=peak(S.peak);
-  if(p&&!land(p)&&!(S.names&&ghosts()&&of(p).k==='hidden'&&p.a>LOW)&&of(p).k!=='off')TURNS.forEach(t=>{const x=X(p.b+360*t),w=p.n.length*8+70,r=!WRAP&&x+w>X(TO);h+=`<g class="behind"><path d="M${x-6} ${y-19}h12l-6 10z"/><text x="${r?x-12:x+12}" y="${y-9}" text-anchor="${r?'end':'start'}">${esc(p.n)}, ${of(p).k==='hidden'?'hidden':'uncertain'}</text></g>`});
+  if(p&&!land(p)&&!(S.names&&!SCENE.unmarked&&ghosts()&&of(p).k==='hidden'&&p.a>LOW)&&of(p).k!=='off')TURNS.forEach(t=>{const x=X(p.b+360*t),w=p.n.length*8+70,r=!WRAP&&x+w>X(TO);h+=`<g class="behind"><path d="M${x-6} ${y-19}h12l-6 10z"/><text x="${r?x-12:x+12}" y="${y-9}" text-anchor="${r?'end':'start'}">${esc(p.n)}, ${of(p).k==='hidden'?'hidden':'uncertain'}</text></g>`});
   return`<g class="ruler" aria-hidden="true"><path d="M0 ${y}H${X(TO)}"/><path d="${s}"/>${t}</g>${h}`;
 }
 // How far below level the drawing goes. From a tower that's a long way down, so it shows what fits the screen, and more when the chosen place is lower
@@ -223,7 +224,7 @@ function panel(){
   if(!p){const g=peak(SCENE.ask.id)||D.peaks.find(q=>q.n===SCENE.ask.name);box.innerHTML=S.peak?`<h2>Not in this view</h2><p>That summit is outside the area I modeled from ${esc(D.stand)}, or it isn’t in my list.</p>`:`<h2>Pick a peak</h2><p>Choose a name on the drawing, or search the list below.</p>`;
     $('say').innerHTML=g?`<p>${esc(g.n)} is about ${feet(height(g))} feet tall, and you can’t see it from here.</p><p><button type="button" class="solid" data-go="${g.id}">Why can’t I see it?</button></p>`:'';if(SCENE.also_try&&!S.peak&&S.view===VIEWS[0])$('say').innerHTML+=`<p>${esc(SCENE.also_try.text)}</p><p><button type="button" class="link" data-try>${esc(SCENE.also_try.button)}</button></p>`;return}
   const twin=p.c&&D.peaks.filter(q=>q.n===p.n).length>1;
-  box.innerHTML=`<h2>${esc(p.n)}</h2><dl class="facts">${p.gd?`<dt>Gaelic</dt><dd lang="gd">${esc(p.gd)}</dd>`:''}${p.y==='p'?'':`<dt>${p.y==='l'?'Top':'Elevation'}</dt><dd>${tall(height(p))}${METRIC?' above sea level':''}</dd>`}<dt>Distance</dt><dd>${miles(p.d)}</dd><dt>Bearing</dt><dd>${deg(p.b)}° ${compass(p.b)}</dd><dt>Angle</dt><dd>${Math.abs(p.a).toFixed(2)}° ${p.a<0?'below':'above'} level</dd>${twin?`<dt>County</dt><dd>${esc(p.c)}</dd>`:''}</dl><div class="steps"><button type="button" class="link" data-step="-1">${SCENE.step?.[0]||'Previous peak'}</button><button type="button" class="link" data-step="1">${SCENE.step?.[1]||'Next peak'}</button></div>`;
+  box.innerHTML=`<h2>${esc(p.n)}</h2><dl class="facts">${p.gd?`<dt>Gaelic</dt><dd lang="gd">${esc(p.gd)}</dd>`:''}${p.y==='p'?'':`<dt>${p.y==='l'?'Top':'Elevation'}</dt><dd>${tall(height(p))}${METRIC?' above sea level':''}</dd>`}<dt>Distance</dt><dd>${miles(p.d)}${SCENE.km?` (${(p.d/1000).toFixed(1)} km)`:''}</dd><dt>Bearing</dt><dd>${deg(p.b)}° ${compass(p.b)}</dd><dt>Angle</dt><dd>${Math.abs(p.a).toFixed(2)}° ${p.a<0?'below':'above'} level</dd>${twin?`<dt>County</dt><dd>${esc(p.c)}</dd>`:''}</dl><div class="steps"><button type="button" class="link" data-step="-1">${SCENE.step?.[0]||'Previous peak'}</button><button type="button" class="link" data-step="1">${SCENE.step?.[1]||'Next peak'}</button></div>`;
   $('say').innerHTML=`<p>${tell(p)}${p.note?' '+esc(p.note):''}</p>`+((p.p||SCENE.lines&&p.y!=='p'&&of(p).k!=='off')&&of(p).k!=='unknown'?`<p><button type="button" class="solid" id="ask" aria-expanded="false" aria-controls="why">${of(p).k==='hidden'?'Why can’t I see it?':'Show the sightline'}</button></p>`:'');
 }
 function pick(id,o={}){
@@ -321,7 +322,7 @@ async function show(v){
 
 document.querySelectorAll('#view [data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.go){pick(key({dataset:{id:b.dataset.go}}),{why:1,centre:WRAP});if(b.closest('.bar'))stage.scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
+  if(b.dataset.go){pick(key({dataset:{id:b.dataset.go}}),{why:1,centre:WRAP});if(b.closest('.bar,.walkers'))stage.scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}
   else if(b.dataset.face){const to=+(narrow()&&b.dataset.phone||b.dataset.face);
     if(S.peak){S.peak=null;draw();panel();mark();write()}          // a new direction lets go of the chosen place
     quiet=0;facing={to,till:performance.now()+1500};go(to);if(b.closest('#peak'))stage.scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}

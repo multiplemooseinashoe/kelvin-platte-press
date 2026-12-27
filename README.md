@@ -2,7 +2,7 @@
 
 The website for the press: a static site with no build step. Serve the folder as it is, for example with `python3 -m http.server`.
 
-- `index.html` is the home page: the first print, then one entry for each place, then the story. `prints.html` shows the five whole sheets. `front-range.html`, `glasgow.html`, `edinburgh.html`, `breckenridge.html` and `acadia.html` are the print pages, with the same parts in the same order. `panorama/` has the panoramas you can look around. `credits.html` has the data credits. `404.html` is shown for a missing page (it expects the site at the root of its domain).
+- `index.html` is the home page: the first print, then one entry for each place, then the story. `prints.html` shows the six whole sheets. `front-range.html`, `glasgow.html`, `edinburgh.html`, `breckenridge.html`, `acadia.html` and `olympic-mountains.html` are the print pages, with the same parts in the same order. `panorama/` has the panoramas you can look around. `credits.html` has the data credits. `404.html` is shown for a missing page (it expects the site at the root of its domain).
 - The bar at the top and the footer are repeated in every page, so change them in all of them.
 - `site.css` holds the styles. `site.js` starts the wide drawings at a good spot and lets a mouse drag them.
 - `img/logo.svg`, `img/logo-small.svg` and the favicons are copies from `logo/` in the private `kelvin-platte-prints` repo, with the rose Randy chose on December 24, 2026 (the bud). Copy new files from there and don’t redraw them here.
@@ -20,11 +20,11 @@ The website for the press: a static site with no build step. Serve the folder as
 
 ## The panoramas
 
-- `panorama/museum/`, `glasgow/`, `edinburgh/`, `breckenridge/` and `acadia/` are the five pages. They share `panorama.js`, `panorama.css` and `base.css`. The pages, `data/` and `prints/` are generated elsewhere, so don't edit them by hand.
+- `panorama/museum/`, `glasgow/`, `edinburgh/`, `breckenridge/`, `acadia/` and `seattle/` are the six pages. They share `panorama.js`, `panorama.css` and `base.css`. The pages, `data/` and `prints/` are generated elsewhere, so don't edit them by hand.
 - `panorama/index.html` only sends people to the home page. Old randysmithjr.com addresses arrive at the first four pages with their settings (`?bearing=` and so on), so keep the folder names.
 - `prints/` has low-resolution watermarked previews only.
 
 ## Before the prints go on sale
 
-- Replace "In preparation" on the five print pages with the shop link (a comment above each one shows how), and change the line at the top of `prints.html`.
+- Replace "In preparation" on the six print pages with the shop link (a comment above each one shows how), and change the line at the top of `prints.html`.
 - Check with the University of Glasgow about using its tower in the logo.
